@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pyramids | Solver</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080f19;color:#e2ebf7;font:14px/1.45 system-ui,sans-serif}header{background:#101c2b;border-bottom:1px solid #29394e}nav,main{max-width:1420px;margin:auto;padding:16px 3%}nav{display:flex;flex-wrap:wrap;align-items:center;gap:22px}nav strong{font-size:19px;margin-right:auto}a,summary{color:#b6ef79;cursor:pointer}nav a{text-decoration:none}small,p{color:#a9bdd4}small{font-size:12px}nav span{color:#b5f17a;font-size:12px;letter-spacing:1.6px}h1{font-size:24px;line-height:1.2;margin:4px 0 12px}h2{font-size:16px;margin:0 0 9px}.setup{background:#101c2b;border:1px solid #26374f;border-radius:12px;padding:16px;margin-bottom:12px}.row28{display:flex;align-items:end;flex-wrap:wrap;gap:12px}label{display:grid;gap:6px;color:#c2d1e2;font-size:13px;min-width:0}.row28 label:first-child{flex:2;min-width:208px}input,select,button{background:#17273a;color:#eff6ff;font:inherit;border:1px solid #354b64;border-radius:6px;padding:9px 11px;max-width:100%;min-width:0}input{width:130px}button{cursor:pointer;font-weight:650}button:hover,select:hover{border-color:#9cda63}button:disabled{opacity:.5;cursor:default}#run28{background:#b8f576;color:#0f1b14;border:1px solid #a8db72}#status28{margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}#status28[data-state=error]{color:#ffb69c}#status28[data-state=ok]{color:#95efc5}#stamp28{line-height:1.6;font-size:13px;color:#b8ccde;margin:10px 0;overflow-wrap:anywhere}#config28{display:grid;grid-template-columns:repeat(auto-fit,minmax(123px,1fr));gap:10px;margin:12px 0}#config28 input,#config28 select{width:100%}#cfgsummary{margin:10px 0}#provenance{margin:7px 0}#consent{display:flex;align-items:center;gap:8px}#accept28{width:16px;height:16px;accent-color:#b8f576}#confirm28{margin-top:12px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}#saved28{width:100%}#liveMark{color:#aac2dd;font-size:13px;margin-left:auto}#inputs28{white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto}#start28{margin-top:10px}.notice{color:#f6cf85}#work28:empty{display:none}#model28{width:100%}@media(max-width:650px){nav{gap:10px}.row28 label:first-child{flex-basis:100%}h1{font-size:21px}}
+main{padding-top:32px}main>h1,main>.setup,main>details,main>#stamp28,main>#reviewNotice{max-width:1120px;margin-left:auto;margin-right:auto}
+h1{font-size:27px;letter-spacing:-.7px;margin-bottom:20px}h1 small{margin-left:8px;font-weight:500;letter-spacing:0}
+.entry30{padding:24px;background:#101d2c;border-color:#2f4155}.core30{display:grid;grid-template-columns:minmax(215px,2.2fr) minmax(135px,1fr) minmax(135px,1fr) auto;align-items:end;gap:14px}
+.core30 input,.core30 select,.core30 button{width:100%;height:46px;font-size:15px;border-radius:8px}.core30 input,.core30 select{background:#0a1421}
+.core30 label{font-size:14px;gap:9px;font-weight:550}.core30 small{font-weight:400}
+#review28,#run28{background:#b8f576;color:#142209;border-color:#b8f576;padding:10px 21px}#review28:hover,#run28:hover{background:#ccff96}
+#review28:disabled{background:#253c4e;color:#ccdbea;border-color:#415669}
+#settings28{margin-top:20px;border-top:1px solid #293a50;padding-top:16px}summary{font-weight:600}summary::marker{color:#a8e873}summary small{margin-left:14px;font-weight:400}
+#settings28 summary{color:#dce9f8}#config28{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}#provenance{font-size:13px;margin-top:16px}
+#fills28:not(:empty),#rakeChoice:not([hidden]),#confirm28:not([hidden]){margin-top:16px;background:#0b1624;padding:16px;border-radius:9px}#rakeChoice button{margin:10px 6px 0 0}
+#confirm28{display:block}#cfgsummary{line-height:1.65;margin:0 0 10px}#confirm28 details{margin:10px 0 14px}
+#confirm28[hidden],#rakeChoice[hidden],#status28:empty{display:none}#liveMark:not(:empty){display:block;margin:8px 0}
+.drawer30{padding:15px 22px;background:#0e1927;border-color:#223245}.drawer30 summary{color:#cedbeb}.drawer30[open]>summary{margin-bottom:14px}.drawer30 .setup{padding:0;background:transparent;margin:0;border:0}
+#status28{font-size:13px;color:#bdcbdb}input:focus,select:focus,button:focus-visible,summary:focus-visible{outline:2px solid #b8f576;outline-offset:2px}
+@media(max-width:850px){.core30{grid-template-columns:1fr 1fr}.core30 label:first-child,.core30 button{grid-column:1/-1}#config28{grid-template-columns:repeat(2,minmax(0,1fr))}.entry30{padding:16px}summary small,h1 small{display:block;margin:5px 0 0}.core30 input,.core30 select{font-size:16px}.drawer30{padding:14px}main{padding-top:18px}}
+.guide32{margin:14px 0 0;color:#abc1d7;font-size:13px}
+#spot32{color:#def0ff;font-weight:600;margin:10px 0 0}
+#summary32{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+#summary32 span{font-weight:650;letter-spacing:.1px}
+#summary32 b{display:inline-block;background:#f1f5fb;color:#122538;font:700 18px/1.7 system-ui;padding:0 7px;border-radius:5px}
+#summary32 b[data-suit=h]{color:#b02037}#summary32 b[data-suit=d]{color:#1756ab}#summary32 b[data-suit=c]{color:#066543}
+#summary32 span:not(:first-child){margin-left:8px}
+#status28[data-state=error]{color:#ffb6ae;margin-top:12px}
+.entry30 [aria-invalid=true]{border-color:#ff9288;outline-color:#ff9288}
+#fills28 p{flex-basis:100%;margin:0;color:#f0d197}
+@media(max-width:520px){#summary32 span:not(:first-child){margin-left:0;flex-basis:100%}.core30 input,.core30 select{font-size:16px}}
+#lines37{overflow:auto;max-height:160px;white-space:pre-wrap;overflow-wrap:anywhere}#stamp28 strong{color:#e2ebf7}#stamp28 details{margin-top:4px}#hint36{overflow-wrap:anywhere}</style></head>
+<body><style>
+#solveControls42[hidden],#solveControls42 button[hidden]{display:none}
+#solveControls42{margin-top:15px;padding:12px 16px;border:1px solid #41566b;border-radius:9px;background:#0c1724}
+#solveControls42 button{margin:3px 4px 3px 0}#stop42,#discard42{background:#4a2028;border-color:#9a4652;color:#ffdce0}
+#keep42{background:#b8f576;color:#0b1825}#below42{border-color:#cb935d}
+#solveInfo42{white-space:pre-line;color:#e5eef7}#transfer42{border-top:1px solid #304259;padding-top:14px;margin-top:16px}
+#transfer42 summary{font-size:14px}#transferBody42{margin-top:12px}#transferBody42 input[type=checkbox]{width:auto;accent-color:#b8f576}
+#connection28{margin-left:auto}#format42{display:block;color:#adbed0;line-height:1.5;margin-top:8px}
+</style><header><nav><strong data-brand42>Pyramids</strong><a id="offline28" href="Library.html">Reference charts</a><small id="connection28">Connecting to Pyramids</small></nav></header>
+<main><h1>Solver <small>Heads-up · 100 bb</small></h1>
+<section class="setup entry30" id="home43">
+<div class="core30">
+<label>Hand <input id="hand43" autocomplete="off" placeholder="Jc9d, QJs, J9o or 88"></label>
+<label>Position<select id="seat43"><option>BTN</option><option>BB</option></select></label>
+<label>Flop (optional)<input id="board43" autocomplete="off" placeholder="Ks 8d 3c"></label>
+<button id="check43">Review hand</button></div>
+<h2 id="title43">Preflop</h2>
+<p id="answer43" role="status">Not solved yet</p>
+<p id="notice44">No verified preflop answer. Supply both players’ ranges to calculate a postflop strategy.</p>
+<style>
+#range44{margin:18px 0;padding:16px 0;border:0;border-top:1px solid #314358;min-width:0}
+#range44 legend{padding:0 12px 0 0;font-size:16px;font-weight:650}
+#range44 .row44{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+#range44 label{flex:1;min-width:min(140px,100%)}
+#range44 input,#range44 textarea{width:100%;min-width:0}
+#apply44{color:#122034;background:#b8f576;font-weight:650;padding:12px 16px}
+#source44,#rangeStatus44,#format42{overflow-wrap:anywhere}
+#rangeStatus44{color:#ffd2ae}
+#lab43[open]{padding:12px}
+</style>
+<fieldset id="range44"><legend>Heads-up starting ranges</legend>
+<label>Pyramids Default Ranges<select id="bundle44"><option value="">Choose a line or load a file</option></select></label>
+<div style="display:flex;flex-wrap:wrap;gap:15px;align-items:baseline;margin:12px 0">
+<a href="Ranges.html" id="rangesPage45" style="font-weight:650;color:#b8f576">Ranges</a>
+<details id="editor44"><summary>Load starting ranges from a file</summary><div id="ranges43"></div></details>
+</div>
+<details id="noteBox44" hidden><summary>Range notes</summary><div id="note44" style="white-space:pre-wrap;overflow-wrap:anywhere"></div></details>
+<p id="warning44" style="color:#ffce99" hidden></p>
+<div class="row44">
+<label>Rake (%)<input id="rate44" type="number" min="0" max="100" step="any" value="5"></label>
+<label>Cap (bb)<input id="cap44" type="number" min="0" step=".01" value="2.4"></label>
+</div>
+<p id="stack44">100 bb each. Equal contributions, no dead money.</p>
+<div role="alert" id="rangeStatus44"></div><div id="source44"></div>
+</fieldset>
+<details><summary>Archived models · Not for study</summary>
+<p>HU27 used ten flops, a forced BB check, half-pot bets and no postflop raises. Its five starts, dependent saves and the restricted pilot are excluded from study. Files are retained.</p></details>
+</section>
+<details id="lab43" class="drawer30"><summary id="labTitle44">Six-max calculations and saved solves</summary>
+<p id="sixNotice44">Not a verified Pyramids solution. These 30 chart estimates have no preset bet sizes. Some hands are missing. The 99.84 bb starting stack is unconfirmed.</p>
+<section class="setup entry30">
+<div class="core30"><label>Matchup<select id="model28"></select></label><label>Flop<input id="flop28" placeholder="Ks8d3c" autocomplete="off"></label><label><span>Hand <small>Optional</small></span><input id="hole28" placeholder="Jc9d, QJs, 88"></label><button id="review28">Review solve</button></div>
+<p class="guide32" id="guide32">Enter three flop cards, like Ks 8d 3c. Use s for spades, h for hearts, d for diamonds and c for clubs. Leave Hand blank to study the full range.</p>
+<p id="spot32"></p>
+<small id="format42">Estimated inputs only</small>
+<div class="row28" id="fills28"></div>
+<style>
+#sizingControls42{border:0;padding:0;margin:14px 0;min-width:0}
+#sizingControls42>details{margin:6px 0;padding:10px 12px;border:1px solid #2b4056;border-radius:8px;background:#0c1623}
+#sizingControls42 summary{font-size:13px;line-height:1.5}
+#sizingControls42 small{display:block;overflow-wrap:anywhere}
+#sizingControls42 p{margin:7px 0;font-size:13px}
+#sizingControls42 .street42{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));margin-top:10px}
+.side42{background:#132337;padding:10px;border-radius:6px;min-width:0}
+.slot42{padding:7px 0;border-top:1px solid #2a3f54;margin-top:6px}
+.slot42 details{margin-top:5px}.slot42 button{font-size:12px;min-height:32px;padding:5px 8px;margin:4px 4px 0 0}
+.slot42 input{width:100%;padding:8px;margin-top:4px}
+.sizeHeading42{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px}
+.sizeHeading42 strong{margin-right:auto}.sizeHeading42 button{padding:4px 9px;font-size:12px}
+#sizeIssues42{color:#ffd1a8;font-size:13px;overflow-wrap:anywhere}
+#sizeIssues42 summary{color:#ffd1a8}
+#memoryHint42{display:block;margin-bottom:8px}
+#format42[hidden],#estimate42[hidden]{display:none}
+#estimateInfo42:not(:empty){padding:10px 0;color:#b8f576}
+</style>
+<fieldset id="sizingControls42"></fieldset>
+<div id="rakeChoice" hidden><strong>Choose rake</strong><br><button id="testRate">5% · 2.4 bb cap</button><button id="zeroRate">No rake</button><button id="customRate">Custom rate</button></div>
+<div id="from38" hidden style="margin-top:12px"><span id="seat38"></span> <button id="follow38" type="button">Follow action</button></div><details id="settings28"><summary>Advanced settings <small id="brief30"></small></summary>
+<p id="provenance"></p>
+<div id="config28">
+<label>Rake (%)<input id="rakePct" type="number" min="0" max="100" step="any"></label><label>Cap (bb)<input id="capBB" type="number" min="0" step=".01"></label>
+<label>Target (% pot)<input id="accuracyPct" type="number" min="0" step="any"></label>
+<label>Threads<input id="threads" type="number" min="1" max="256"></label><label>Memory (MB)<input id="maxMemoryMB" type="number" min="256" max="1048576"></label><label>Reserve (MB)<input id="reserveMB" type="number" min="4096" max="65536"></label>
+<label>Time limit (s)<input id="maxSeconds" type="number" min="1" max="5400"></label>
+<label>Algorithm<select id="algorithm"><option value="original_pio">Original</option><option value="auto">Auto</option><option value="pio_cfr">CFR</option></select></label>
+</div><small id="memoryHint42"></small><small>Maximum 90 minutes per solve or continuation. The preflop rake does not set the postflop rake. Choose a rate before solving.</small>
+</details>
+<div id="confirm28" hidden tabindex="-1"><div id="summary32"></div><div id="cfgsummary"></div><details><summary>Inspect ranges and betting lines</summary><pre id="inputs28"></pre></details>
+<div id="estimateInfo42" role="status"></div><button disabled hidden id="estimate42">Estimate memory</button><button disabled id="run28">Confirm and solve</button> <button id="edit30">Cancel</button></div><span id="liveMark"></span>
+<div role="status" id="status28"></div>
+<div id="solveControls42" hidden><p id="solveInfo42" role="status"></p><button id="stop42" type="button" hidden>Stop solve</button><button id="fresh42" type="button" hidden>Estimate to start fresh</button><button id="keep42" type="button" hidden>Keep solving</button><button id="below42" type="button" hidden>Open anyway</button><button id="discard42" type="button" hidden>Discard</button></div></section>
+<details class="setup drawer30" id="savedDrawer"><summary>Saved Solves <small id="saveCount"></small></summary><section class="row28"><label>Saved solves<select id="saved28"><option value="">No results loaded</option></select></label><button id="refresh28">Refresh</button><button id="open28">Reopen</button><button id="flopStart36" hidden disabled>Open flop</button></section><p id="hint36" aria-live="polite"></p>
+<details id="transfer42" open><summary>Transfer saved solves</summary><div id="transferBody42"></div></details></details>
+<details class="setup drawer30" id="queueDrawer"><summary>Solve Queue <small id="queueCount"></small></summary><p role="alert" id="queueWarning43"></p></details>
+<div id="stamp28" style="scroll-margin-top:12px"></div><div id="reviewNotice" hidden role="alert" style="position:sticky;top:0;background:#481c25;color:#ffe3df;padding:10px;z-index:5"></div><div id="work28"></div></details></main>
+<script src="input28.js"></script><script src="legacyInput41.js"></script><script src="chartTree42.js"></script><script src="sizing42.js"></script><script src="streetDisplay28.js"></script><script src="localQueue30.js"></script><script src="queueUI30.js"></script><script src="transfer42.js"></script><script src="ranges43.js"></script><script src="liveApp28.js"></script><script src="bricks42.js"></script></body></html>

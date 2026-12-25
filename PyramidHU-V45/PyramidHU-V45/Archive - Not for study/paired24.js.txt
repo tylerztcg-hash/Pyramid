@@ -1,0 +1,27 @@
+function paired24(){
+ const raised=LP.length===1,panels=[],labels=[['Raise 2.5 bb','Limp','Fold'],['Raise 3.5 bb','Check'],['Raise 14 bb','Call','Fold']],titles=['BTN opening range','BB facing a limp','BTN facing BB raise to 3.5 bb']
+ const colors=['#27e6a1','#fff349','#76cffa'],pct=x=>x>0&&x<.05?'<0.1%':x.toFixed(1)+'%'
+ const root=$('body'),head=E('section',{},E('div',{className:'between'},T('div','Pio · Limp-enabled preflop · 100 bb','heading'),B('Flop Library · No limp',()=>toPot(''))),T('div','Provisional · 0.202 chips vs 0.150 target · 5% rake, 2.4 bb cap · Frequencies weighted by each player’s own reach.','sub'))
+ let selected=''
+ function inspect(h){for(const {g,o,d,j} of panels){
+ const v=d.cells[h];o.textContent=!h?'Hover or click to compare the same hand.':h+' · '+(v?labels[j].map((a,k)=>a+' '+pct(v[k])).join(' / '):'Outside this range')
+ ;[...g.children].forEach((c,i)=>c.classList.toggle('sel',H[i]===h))}}
+ const render=j=>{
+ const d=pio24[j],o=T('div','','examine'),g=E('div',{className:'grid2'}),key=E('div',{className:'preActs'})
+ panels.push({g,o,d,j})
+ labels[j].forEach((a,k)=>{const item=E('button',{disabled:true},T('span',a),T('b',pct(d.total[k])));item.style.cssText='opacity:1;cursor:default;--accent:'+colors[k];key.append(item)})
+ for(const h of H){
+ const v=d.cells[h],c=B(h,()=>{selected=selected===h?'':h;inspect(selected)},'cell '+(v?'mix24':'dim'))
+ c.onmouseenter=c.onfocus=()=>inspect(h)
+ c.setAttribute('aria-label',h+' · '+(v?labels[j].map((a,k)=>a+' '+pct(v[k])).join(' / '):'Outside this range'))
+ if(v){let pos=0;const stops=v.flatMap((f,k)=>{if(!f)return [];const a=pos;pos+=f;return [colors[k]+' '+a+'% '+pos+'%']})
+ c.style.setProperty('--mix','linear-gradient(90deg,'+stops.join(',')+')')}
+ g.append(c)}
+ g.onmouseleave=()=>inspect(selected)
+ return E('div',{className:'pair'},T('div',titles[j],'heading'),key,g,o)}
+ const controls=E('div',{className:'switch full24'},B('Opening vs limp response',()=>limp([]),raised?'':'on'),B('Facing the 3.5 bb raise',()=>limp(['r']),raised?'on':''),T('span','Blue: fold · Yellow: limp, check or call · Green: raise','sub'))
+ root.replaceChildren(head,controls,E('div',{className:'duo pre'},render(raised?2:0),render(1)))
+ const actions=raised?[['f','Fold'],['c','Call'],['r','Raise to 14 bb']]:[['x','Check'],['r','Raise to 3.5 bb']]
+ root.append(E('div',{className:'row full24'},T('b',raised?'BTN response':'BB response'),...actions.map(([a,t])=>B(t,()=>limp([...LP,a]))),T('span','Preflop only · Further branches may have no saved strategy.','sub')))
+ inspect('')
+}

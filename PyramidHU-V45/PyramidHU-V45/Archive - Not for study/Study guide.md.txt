@@ -1,0 +1,68 @@
+# Pyramids | Solver
+
+**V42 beta: offline checks passed. This build has not yet run with Pio on Windows.** The new preset's actual memory use, elapsed time, accuracy, native save and reopening through the river remain unverified. The full-tree export speed and compressed size are also unmeasured. The separate chart library is not a substitute for a solve.
+
+Heads-up uses BTN and BB. The five current starts use the same **10-flop preflop solve**: 100 bb, 4,748 iterations, 5% rake capped at 2.4 bb. Its reported exploitability was 0.202 chips against a 0.150 target, so the ranges remain provisional. Rake for a new postflop calculation starts unselected. A different rake does not recalculate preflop.
+
+| Action ending in a call or check | Pot (bb) | Behind (bb) |
+|---|---:|---:|
+| BTN 2.5, BB calls | 5 | 97.5 |
+| BTN 2.5, BB 10, BTN calls | 20 | 90 |
+| BTN 2.5, BB 10, BTN 22, BB calls | 44 | 78 |
+| BTN limps, BB checks | 2 | 99 |
+| BTN limps, BB 3.5, BTN calls | 7 | 96.5 |
+
+Legacy results retain their own inputs. In particular, 11.5 bb and 26 bb imported preflop raises do not identify the current 10 bb and 22 bb models. The Flop Library is a separate reference, not the source of live ranges or betting menus.
+
+## Reviewing a solve
+
+Both players can bet 25%, 50%, 75% or 150% of pot on the flop; 33%, 75% or 150% on the turn; and 33%, 67%, 150% or all-in on the river. Pio can mix sizes. Each street initially allows one raise of 75% of the pot after calling. For a 5 bb pot and 1.25 bb bet, the raise total before chip rounding is 1.25 + 0.75 × 7.5 = 6.875 bb.
+
+Edit the menu before solving. Exact bb amounts are street totals. The preset respects the minimum bet and caps wagers at the remaining stack. Identical amounts merge. For instance, a quarter of a 2 bb limped pot is below the 1 bb minimum, so it merges with half pot. Different runouts with the same betting sequence share the [Pio betting schematic](https://piosolver.com/docs/upi/commands/). Accuracy measures play within the allowed actions and input ranges only.
+
+An estimate starts the local Pio engine, not a solve. The solver reserves at least 4,096 MB of available memory and checks again before building. If the tree does not fit, no sizes are removed automatically. Each authorized solve interval lasts at most 5,400 seconds (90 minutes).
+
+Stop solve requests cancellation of only the current worker's solve. It does not remove finished solves. After the worker stops, Start fresh uses the original settings. If a queue is running, it pauses before the next job.
+
+If time expires before the accuracy target is met, the in-memory tree waits for a choice. Keep solving continues the same tree for another time interval. Open anyway saves the result as Below target. Discard ends the unfinished attempt. Keep the bridge window open while deciding. A below-target result is not proof the accuracy target was reached.
+
+## Moving saved solves
+
+Saved Solves can export selected full solves together in one .pysolve file. Import verifies the contents and skips existing identifiers. It does not update or replace an older save. Use files from your own trusted machines. The file includes your strategy data.
+
+Full trees can occupy several GB each. Turn and river navigation in this build requires the matching PioSOLVER3-edge.exe 3.9.1 build on the destination computer. This transfer is not a Pio-free viewer. The separate full-tree measurement utility does not change the original solve.
+
+
+# Study reference
+
+Start with the seats, betting history and board. Check the pot, chips left, rake and allowed bet sizes before comparing results. Changing any of these can change the answer.
+
+## Read the decision
+
+- **Range** is the acting player’s full mix of hands at this decision. A 40% range bet means the player bets 40% overall, weighted by compatible matchups. It does not mean every hand bets 40%.
+- **Hand** narrows the display, not the solve. Select a class such as QJs or 88 to see a weighted average. Enter QcJc to inspect the exact clubs. On a board containing Qc, that combination is blocked, but other QJs combinations may still be possible.
+- **Reach** shows how often a hand gets this far through the earlier actions. The grid’s filled height shows average reach across unblocked combinations. The smallest positive fills are enlarged for visibility. Colors show the acting player’s choices. The other player’s grid shows reach, not a recommendation.
+- **Weighted combos** add up the reach of all unblocked hands. Two hands at 50% each count as one combo. A range labeled <0.01 has some weight left. Its strategy describes that rare decision, not how often the decision occurs.
+
+## Compare expected value
+
+EV is a model average, not a prediction for the next hand. **100 chips = 1 big blind (bb).** For the same exact hand at the same decision, subtract the two supported action EVs and divide by 100. For example, 145 versus 120 chips is a difference of 25 chips, or 0.25 bb.
+
+Range and class action EVs average the hands that take each action. A higher average for betting than checking may simply mean stronger hands bet. Inspect the exact hand before drawing a conclusion. A dash means no supported value, not zero.
+
+## Know the limits
+
+- **Heads-up:** All five inputs use provisional HU27 preflop weights.
+- **Six-max:** All 30 two-player inputs are chart estimates. Six matchups still have nine missing seat and hand entries. In **missing reach (%)**, enter a verified cumulative percentage, such as 5 for 5%, not 0.05. Leave it unresolved if unknown. See [Six-max evidence V28](Six-max%20evidence%20V28.md) for the affected hands.
+- **Confidence:** A completed solve cannot correct uncertain starting ranges. Treat small EV differences cautiously, especially when a target was missed or a hand rarely reaches the decision.
+
+## Reopening a saved solve
+
+Reopen returns to the last decision, hand and seat when this browser session still has them. Restarting the local bridge can start a new browser session. The solve stays on the PC, but reopening it may start at the flop.
+
+Open flop starts the same saved solve at its first decision with both ranges visible, no hand selected and the position following the action. It replaces the study position only after the flop passes validation. It does not start a solve or change the tree.
+
+## Confirming the saved model
+
+The result header reads flop bet and raise amounts from the saved betting lines, not the fields for your next solve. Expand Saved settings to inspect the exact lines, decision path and resource limits. Pio exploitability is reported as a percentage of the starting pot. It measures the solved model, not the reliability of the starting ranges.
+

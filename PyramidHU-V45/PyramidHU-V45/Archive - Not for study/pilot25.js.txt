@@ -1,0 +1,110 @@
+window.actionInk=function actionInk(list,i){
+ const kind=v=>{
+  const t=String(v).trim().toLowerCase()
+  if(/^(fold\b|f$)/.test(t))return 'fold'
+  if(/^(check\b|call\b|x$|c$)/.test(t))return 'passive'
+  if(/^limp\b/.test(t))return 'limp'
+  if(/^(all[ -]?in|jam|shove)\b/.test(t))return 'jam'
+  if(/^(unallocated|unknown|unavailable)\b/.test(t))return 'unknown'
+  return 'attack'
+ }
+ const fixed={fold:'#76cffa',passive:'#fff349',limp:'#f3a46d',jam:'#a295ff',unknown:'#888681'}
+ const action=kind(list[i])
+ if(action!=='attack')return fixed[action]
+ return ['#27e6a1','#ff455e','#e49ddd','#ff9259','#c75bdf'][list.slice(0,i).filter(v=>kind(v)==='attack').length%5]
+};
+(()=>{
+'use strict'
+const {tree,hands,boards}=window.HU21,$=id=>document.getElementById(id),seats=['BTN','BB'],rank='AKQJT98765432',groups={},cards=hands.map(h=>[h.slice(0,2),h.slice(2)])
+const labels=Array.from({length:169},(_,i)=>{let a=i/13|0,b=i%13;return rank[Math.min(a,b)]+rank[Math.max(a,b)]+(a===b?'':a<b?'s':'o')})
+for(const k of labels)groups[k]=[]
+cards.forEach(([a,b],i)=>{let h=a[0]+b[0]+(a[0]===b[0]?'':a[1]===b[1]?'s':'o');groups[h].push(i)})
+let boardLabel='Q♣ 7♣ 6♦',blocked=hands.map(h=>['Qc','7c','6d'].some(c=>h.includes(c)));let id='r:0',hand='',exact=-1
+const label42=t=>t.replace(/(\d)bb\b/g,'$1 bb')
+const ink=(n,j)=>window.actionInk(n.children.map(c=>label42(c.label)),j),pct=x=>(x*100).toFixed(2)+'%',el=(tag,str,cls)=>{let a=document.createElement(tag);if(cls)a.className=cls;if(str!=null)a.textContent=str;return a}
+const btn=(text,cb)=>{let b=el('button',text);b.onclick=cb;return b}
+function path(key){
+ let line=[],k='r:0'
+ for(const s of key.split(':').slice(2)){let n=tree[k];k+=':'+s;if(k==='r:0:b250:c:c')line.push(boardLabel);line.push((n.actor?'BB':'BTN')+' '+label42(n.children.find(x=>x.id===k).label))}
+ if(key==='r:0:b250:c')line.push(boardLabel);return line.join(' › ')||'Blinds posted · BTN 0.5 bb / BB 1 bb'
+}
+const indexes=hands.map((_,i)=>i)
+function prepare(){
+$('pick').replaceChildren()
+for(const [key,n] of Object.entries(tree)){
+ const other=n.ranges[1-n.actor],sum=other.reduce((a,b)=>a+b,0),used={}
+ cards.forEach((pair,i)=>pair.forEach(c=>used[c]=(used[c]||0)+other[i]))
+ n.weights=cards.map(([a,b],i)=>n.ranges[n.actor][i]*Math.max(0,sum-used[a]-used[b]+other[i]))
+ n.mix=arr=>{
+  const total=arr.reduce((t,i)=>t+n.weights[i],0)
+  return total>1e-12?n.rows.map(row=>arr.reduce((t,i)=>t+n.weights[i]*row[i],0)/total):null
+ }
+ $('pick').add(new Option(path(key)+' · '+seats[n.actor]+' acts',key))
+}
+}
+prepare()
+window.showSolve=(flop,nodes)=>{
+ Object.assign(tree,nodes)
+ blocked=hands.map(h=>flop.some(c=>h.includes(c)))
+ boardLabel=flop.map(c=>c[0]+({c:'♣',d:'♦',h:'♥',s:'♠'})[c[1]]).join(' ')
+ $('demo').textContent='Solved flop · '+boardLabel
+ hand='';exact=-1;prepare();open('r:0:b250:c:c')
+}
+function open(k){id=k;if(tree[id].flop&&exact>=0&&blocked[exact])exact=-1;render()}
+function detail(){
+ const n=tree[id],d=$('detail');d.replaceChildren()
+ if(!hand){d.append(el('h2','Inspect a hand'),el('p','Choose a cell in either matrix to see its action mix and individual suits.'));return}
+ const list=groups[hand].filter(i=>!n.flop||!blocked[i]),mix=n.mix(exact<0?list:[exact]),line=el('div',null,'row')
+ line.append(el('h2',hand+' · '+seats[n.actor]+' to act'),btn('Clear hand',()=>{hand='';exact=-1;render()}));d.append(line)
+ const tabs=el('div',null,'tabs')
+ for(let i of [-1,...list]){
+  let b=btn(i===-1?'All suits':hands[i].replace(/[cdhs]/g,s=>({c:'♣',d:'♦',h:'♥',s:'♠'})[s]),()=>{exact=i;detail()});b.setAttribute('aria-pressed',String(exact===i));tabs.append(b)
+ }
+ d.append(tabs)
+ const arr=exact<0?list:[exact]
+ d.append(el('p',n.ranges.map((r,s)=>seats[s]+' reach '+pct(arr.reduce((a,i)=>a+r[i],0)/arr.length)).join('  ·  ')))
+ if(!mix){d.append(el('p','No compatible weight on this line. No strategy shown.'));return}
+ n.children.forEach((c,j)=>{let item=el('div',null,'item');item.style.setProperty('--c',ink(n,j));item.append(el('span',label42(c.label)),el('b',pct(mix[j])));d.append(item)})
+}
+function render(){
+ const n=tree[id],total=n.mix(indexes)
+ const warn=document.querySelector('.warn');if(!warn.dataset.start)warn.dataset.start=warn.innerHTML
+ warn.innerHTML=n.flop?'<strong>Restricted test · Not for study.</strong> BB check forced. BTN can check or bet 50%. No raises. Uses unfinished preflop ranges.':''
+ if(!n.flop)warn.innerHTML=warn.dataset.start
+ document.querySelector('h1').textContent=n.flop?'Flop · '+boardLabel:'Preflop'
+ $('demo').hidden=!!n.flop
+ $('pick').value=id;$('title').textContent=seats[n.actor]+' to act';$('path').textContent=path(id);$('back').disabled=id==='r:0';$('end').textContent=''
+ $('moves').replaceChildren();$('panes').replaceChildren()
+ n.children.forEach((c,j)=>{
+  let b=btn(label42(c.label),()=>{
+   if(tree[c.id])open(c.id)
+   else if(n.flop)$('end').textContent=c.kind==='fold'?'Fold ends the hand.':'Turn reached. No turn strategy saved.';else $('end').textContent=c.kind==='fold'?'Fold ends the hand.':c.type==='SPLIT_NODE'?'Flop reached. No postflop strategy in this export.':'All-in called. No further betting.'
+  })
+  b.style.setProperty('--c',ink(n,j));b.append(el('b',pct(total[j])),el('div',tree[c.id]?(c.id==='r:0:b250:c'?'See '+boardLabel:'Next decision'):c.type==='SPLIT_NODE'?(n.flop?'Turn boundary':'Flop boundary'):'End of hand'));$('moves').append(b)
+ })
+ for(let s of [0,1]){
+  const a=el('aside'),r=n.ranges[s],grid=el('div',null,'grid'),top=el('div',null,'row'),active=n.actor===s
+  top.append(el('h2',seats[s]+(active?' · Action mix':' · Range at this point')),el('small',r.reduce((a,b)=>a+b,0).toFixed(2)+' weighted combos'))
+  a.append(top,grid)
+  for(const h of labels){
+   const idx=groups[h].filter(i=>!n.flop||!blocked[i]),freq=idx.reduce((a,i)=>a+r[i],0)/idx.length,mix=active?n.mix(idx):null
+   const b=btn(h,()=>{hand=h;exact=-1;render();$('detail').scrollIntoView({block:'nearest'})})
+   b.dataset.hand=h;b.setAttribute('aria-pressed',String(h===hand));b.title=h+' · Reach '+pct(freq)
+   if(mix){
+    let pos=0,stops=mix.map((x,j)=>{const start=pos;pos+=100*x;return ink(n,j)+' '+start+'% '+pos+'%'})
+    b.style.background='linear-gradient(to right,'+stops.join(',')+')'
+    b.title+=' · '+mix.map((x,j)=>label42(n.children[j].label)+' '+pct(x)).join(' · ')
+   }else if(!active&&freq>0)b.style.background='linear-gradient(to right,#746e82 '+(freq*100)+'%,#1c2b40 0)'
+   else{b.style.background='#172232';b.style.color='#73849b'}
+   grid.append(b)
+  }
+  a.append(el('p',active?'Color widths show the action mix for each hand.':'Gray width shows how often each hand reaches this decision.'));$('panes').append(a)
+ }
+ detail()
+}
+$('boards').textContent='Flop sample: '+boards.map(b=>b.split(' ').slice(1).join('')).join(', ')+'.'
+$('demo').onclick=()=>open('r:0:b250:c');$('pick').onchange=e=>open(e.target.value)
+$('back').onclick=()=>open(id.slice(0,id.lastIndexOf(':')))
+$('reset').onclick=()=>{hand='';exact=-1;open('r:0')}
+render()
+})()

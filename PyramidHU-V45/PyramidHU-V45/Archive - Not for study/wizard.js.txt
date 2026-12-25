@@ -1,0 +1,120 @@
+'use strict'
+const {tree,keys}=window.WIZ
+const $=id=>document.getElementById(id),ranks='AKQJT98765432',seats=['BTN','BB']
+const size42=l=>/^(?:Raise|All-in) [0-9.]+$/.test(l)?l+' bb':l
+const order=["start","limp","iso350","fourteen","thirtyPointEight","limpLineJam","open","ten","twentyTwo","raisedLineJam"]
+const colors=l=>l==='Fold'?'#76cffa':/^(Call|Check|Limp)/.test(l)?'#fff349':l.startsWith('All')?'#ff877d':'#42dba1'
+const pct=v=>v===0?'0%':v===1?'100%':v<.0001?'<0.01%':v>.9999?'>99.99%':+(v*100).toFixed(2)+'%'
+const btn=(label,fn)=>{let b=document.createElement('button');b.textContent=label;b.onclick=fn;return b}
+const size=h=>h.length===2?6:h.endsWith('s')?4:12
+let id='start',full=true,filter={},ending=''
+function sequence(n){
+ const out=[]
+ while(n.parent){
+  const p=tree[n.parent],a=p.actions.find(t=>t.next===n.id)
+  out.unshift([p,(p.actor?'BB':'BTN')+' '+size42(a.label)]);n=p
+ }
+ return out
+}
+for(const key of order){
+ const n=tree[key],text=sequence(n).map(v=>v[1]).join('  /  ')
+ $('decision').add(new Option(text||'BTN opens the pot',key))
+}
+function parse(s){
+ s=s.trim().toUpperCase().replace(/\s/g,'')
+ if(!s)return ''
+ if(/^[AKQJT2-9][CDHS][AKQJT2-9][CDHS]$/.test(s)){
+  if(s.slice(0,2)===s.slice(2))return '?'
+  s=s[0]+s[2]+(s[0]===s[2]?'':s[1]===s[3]?'S':'O')
+ }
+ if(!/^[AKQJT2-9]{2}[SO]?$/.test(s))return '?'
+ const k=[s[0],s[1]].sort((a,b)=>ranks.indexOf(a)-ranks.indexOf(b)).join('')+s.slice(2).toLowerCase()
+ return keys.includes(k)?k:'?'
+}
+const mix=(n,i)=>n.actions.map(t=>n.mass[i]?t.v[i]/n.mass[i]:0)
+const absent=(n,i)=>n.prior[i]?'Unknown · no exported action weight. Do not assume a fold.':'Outside this range'
+function describe(n,i){
+ if(!n.mass[i])return absent(n,i)
+ const actions=mix(n,i).map((v,j)=>[v,size42(n.actions[j].label)]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).map(([v,l])=>l+' '+pct(v)).join('  ·  ')
+ return actions
+}
+function show(key){id=key;ending='';filter={};draw()}
+function move(n,t){
+ if(t.next)return show(t.next)
+ ending=(n.actor?'BB':'BTN')+' '+size42(t.label)+' · '+(t.label==='Fold'?'Hand ends.':n.id.endsWith('Jam')||n.id==='jam'?'All-in called. No further decisions.':'Preflop complete. No linked postflop solve. The Flop Library is separate.')
+ $('end').textContent=ending
+}
+function pair(){
+ const n=tree[id],p=tree[n.parent]||tree.open
+ return n.actor?[p,n]:[n,p]
+}
+function details(h=parse($('hand').value),previewSeat){
+ if(!$('go').hidden)findBoard()
+ const i=keys.indexOf(h),pos=$('pos').value.trim().toUpperCase()
+ const seat=previewSeat??(pos==='BB'?1:['SB','BTN','SB / BTN'].includes(pos)?0:-1)
+ const n=tree[id],panels=pair()
+ for(const [k,d] of panels.entries()){
+  const box=$('seat'+k)
+  box.querySelector('.detail').textContent=i<0?'Select any hand to see its mix.':h+'   '+describe(d,i)
+  box.querySelectorAll('.sel').forEach(el=>el.classList.remove('sel'))
+  if(i>=0)box.querySelector('[data-hand="'+h+'"]').classList.add('sel')
+ }
+ let text=''
+ if(seat<0)text='Choose BTN or BB.'
+ else if(h==='?')text='Enter a valid hand: J9o, QJs, 88 or Jc9d.'
+ else{
+  const d=panels[seat],stage=d===n?'To act':id==='start'?'If BTN raises 2.5 bb':'Previous decision'
+  text='<strong>'+seats[seat]+' · '+stage+(i<0?'':' · '+h)+'</strong> &nbsp; '
+  text+=i<0?'Type your hand or click a square.':describe(d,i)
+ }
+ $('answer').innerHTML=text
+}
+function draw(){
+ const n=tree[id]
+ $('decision').value=id;$('end').textContent=ending;$('back').disabled=!n.parent
+ $('full').setAttribute('aria-pressed',full);$('selected').setAttribute('aria-pressed',!full)
+ $('path').replaceChildren(...sequence(n).map(([p,s])=>btn(s,()=>show(p.id))))
+ $('path').append(document.createTextNode(seats[n.actor]+' to act · '+(full?'Choose an action to follow the hand.':'Choose one action per player to highlight.')))
+ $('panels').replaceChildren()
+ for(const d of pair()){
+  const k=d.actor,box=document.createElement('article');box.id='seat'+k;box.classList.toggle('turn',d===n)
+  const path=sequence(d),desc=path.length?'vs '+path.at(-1)[1]:'Opening'
+  box.innerHTML='<div class="between"><h2>'+seats[k]+' · '+desc+'</h2><em>'+(d===n?'To act':id==='start'?'If BTN raises 2.5 bb':'Previous')+'</em></div><div class="legend"></div><div class="grid"></div><div class="detail"></div>'
+  const key=box.querySelector('.legend'),grid=box.querySelector('.grid')
+  const total=v=>v.reduce((s,t,i)=>s+t*size(keys[i]),0)
+  const focus=filter[k]??Math.max(0,d.actions.findIndex(t=>t.next===id))
+  d.actions.forEach((t,j)=>{
+   const b=btn(size42(t.label),()=>{if(full)move(d,t);else{filter[k]=j;draw()}})
+   b.dataset.action=t.label;b.style.setProperty('--c',colors(t.label))
+   b.className=full?'':focus===j?'chosen':'dim'
+   const num=document.createElement('b');num.textContent=pct(total(t.v)/total(d.mass));b.append(num);key.append(b)
+  })
+  for(let r=0;r<13;r++)for(let c=0;c<13;c++){
+   const h=r===c?ranks[r]+ranks[r]:r<c?ranks[r]+ranks[c]+'s':ranks[c]+ranks[r]+'o'
+   const i=keys.indexOf(h),b=btn(h,()=>{$('pos').value=k?'BB':'BTN';$('hand').value=h;details()})
+   b.dataset.hand=h;b.title=h+' · '+describe(d,i);b.setAttribute('aria-label',b.title)
+   if(!d.mass[i])b.className=d.prior[i]?'missing':'absent'
+   else{
+    let at=0
+    const parts=mix(d,i).flatMap((v,j)=>{
+     if(!v)return []
+     const start=at;at+=v*100
+     return [(full||focus===j?colors(d.actions[j].label):'#677b90')+' '+start+'% '+at+'%']
+    })
+    b.style.background='linear-gradient(90deg,'+parts.join(',')+')'
+   }
+   b.onmouseenter=()=>details(h,k);grid.append(b)
+  }
+  grid.onmouseleave=()=>details();$('panels').append(box)
+ }
+ details()
+}
+$('decision').onchange=e=>show(e.target.value)
+$('pos').oninput=$('hand').oninput=()=>details()
+$('pos').onfocus=e=>e.target.select()
+$('pos').onblur=e=>{if(/^SB(?:\s*\/\s*BTN)?$/i.test(e.target.value.trim()))e.target.value='BTN'}
+$('clear').onclick=()=>{$('hand').value='';details()}
+$('home').onclick=()=>{full=true;show('start')}
+$('back').onclick=()=>show(tree[id].parent||'start')
+$('full').onclick=()=>{full=true;draw()};$('selected').onclick=()=>{full=false;draw()}
+draw()

@@ -1,0 +1,22 @@
+PyramidHU-V27 | Browser checks | 24 Dec 2026
+
+Chrome sandbox, 1694 x 766. Offline Open.html.
+Full ranges: 169 cells per position. SB limp / BB raise 5 / SB raise 15 /
+BB raise 30: SB 52s showed unknown, not a fold. SB 42s showed low reach,
+call 92.75%, fold 7.25%. Switching to BB showed the previous decision,
+fold 100% for 42s.
+
+Archived single-raised flops, BB Jc9d. The acting player's EV is in chips.
+Qc7c6d: BTN 151.722, bet 151.807, check 151.298. Half-pot bet led to BB
+fold 100%, EV 0.000. Unavailable call EV was not displayed as zero.
+Js8s3d: BTN 528.806, BB after half-pot bet 331.654, call 100%.
+As7d2c: BTN 108.688, bet 34.74%, check 65.26%. BB fold 100% after bet.
+
+Chrome at 1366 x 768 and 1280 x 720, 100% zoom. Both matrices stayed
+side by side. No horizontal page overflow or clipped controls observed.
+Vertical scrolling was needed for exact EV. BB J9o selection stayed on both
+grids through Selected actions and Full ranges. BB Jc9d retained its exact
+suit tab through the half-pot bet on Qc7c6d.
+
+These checks used bundled data. No Windows bridge, live solve or cross-port
+restore was tested in this browser run.

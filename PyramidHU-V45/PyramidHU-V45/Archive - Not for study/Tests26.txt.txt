@@ -1,0 +1,13 @@
+Offline file: blocked card, duplicate, unavailable and unsupported pot stopped; Pyramid modes, raise and chart library transfer URL passed.
+Offline file Qc7c6d: BB Jc9d, BTN bet, BB call, turn stop, reload/reopen and back passed.
+Offline file Js8s3d: BB Jc9d, BTN bet, BB call, turn stop, reload/reopen and back passed.
+Offline file As7d2c: BB Jc9d, BTN bet, BB call, turn stop, reload/reopen and back passed.
+Offline chart library: srp AhKd9s BB Js8c opened, exact cards checked, returned to Pyramid.
+Offline chart library: 3bp 4h2h2c BB Js8c opened, exact cards checked, returned to Pyramid.
+Offline chart library: 4bp AhKh6d BB Js8c opened, exact cards checked, returned to Pyramid.
+Pyramid raise, BB call, exact hand to Pio pilot passed.
+Simulated bridge Qc7c6d: BB Jc9d, BTN bet, BB call, turn stop, reload/reopen and back passed.
+Simulated bridge Js8s3d: BB Jc9d, BTN bet, BB call, turn stop, reload/reopen and back passed.
+Simulated bridge As7d2c: BB Jc9d, BTN bet, BB call, turn stop, reload/reopen and back passed.
+Simulated bridge, bundled examples withheld: SB QJs solve, failed save, retry without re-solving, verified reopen passed.
+Rejected wrong board and missed target over simulated bridge. No Windows solver run.

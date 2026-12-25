@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pyramids | Ranges</title>
+<style>
+*{box-sizing:border-box}body{background:#080f19;color:#e2ebf7;font:14px/1.45 system-ui,sans-serif;margin:0}
+nav{background:#101d2c;border-bottom:1px solid #29394e}
+nav div,main{max-width:1440px;margin:auto;padding:18px 3%}
+nav div{display:flex;align-items:baseline;gap:20px}
+nav strong{font-size:19px}a{color:#b8f576;text-decoration:none;font-weight:600}
+h1{font-size:26px;margin:0 0 6px}p{color:#b5c6d8;margin:0 0 16px}
+#error45{color:#ffc597;overflow-wrap:anywhere}
+</style></head>
+<body><nav><div><strong>Pyramids</strong><a href="Live28.html#back45">Back to solver</a><small>V45</small></div></nav>
+<main><h1>Ranges</h1>
+<p>Heads-up · 100 bb. These weights describe which hands reach the flop. They are not preflop action recommendations.</p>
+<div id="error45" role="alert"></div><div id="editor"></div></main>
+<script src="ranges43.js"></script>
+<script>
+'use strict'
+const imports=Object.entries(window.bundled44).map(([key,text])=>({text,file:'start_'+key+'.json',label:Ranges43.readFile(text).model.label+' · Pyramids Default Ranges'}))
+const editor=Ranges43.mount(document.getElementById('editor'),{imports,extraStarts:true,onSend(model,{note}={}){
+ if(/lucid|h[\W_]*u[\W_]*27|heads?[\W_]*up[\W_]*27/i.test(model.range43.sourceName))throw Error('Reference or archived ranges cannot be used.')
+ sessionStorage.setItem('pyramid.note45',JSON.stringify({id:model.range43.id,note:note||''}))
+ Ranges43.handoff.write(model)
+ location.replace('Live28.html#send45')
+}})
+</script></body></html>

@@ -1,0 +1,29 @@
+PyramidHU-V23 | Offline release checks
+
+225 pot/board combinations, 75 per pot type. 1,032 flop decisions,
+174,408 matrix positions including hands with no reach.
+99 V20 board files retained byte for byte. 126 new boards, 516 new decisions.
+All flop paths traversed from their board roots; action button counts and
+fold/check/call colors checked. Existing later streets were not expanded.
+
+Reproduce in Open.html using Quick lookup and Enter:
+  srp 6s5s4d           BB Check 95%, Bet 25% pot 5%. Click Check, then Back.
+  srp 7d5c3h x b150 r38   Pot 27.5bb. The 37.5% raise is labelled 38%.
+  4bp 4h2h2c x         Bet 10% has no saved reply. See unsaved_responses.csv.
+The CSV covers only the 130 boards added since V19 and actions used at least
+10% requiring another flop decision. It is not a list of every missing line.
+
+Pio results & import: Qc7c6d 45.63% bet, Js8s3d 52.52% bet.
+Js8s3d after bet: 58.70% call. Archived imports persisted on reload in test.
+Duplicate and three invalid files rejected or skipped. No new live solve.
+Screenshots/Library.png and Screenshots/Pio.png show the tested views.
+
+V23 fixes seats: SB/BTN left, BB right. All 225 board files unchanged from V22.
+Open Preflop: SB acts on the left. Enter srp 6s5s4d and press Enter:
+BB acts on the right. Click Check: SB acts on the left. Open Compare ranges:
+SB stays left, BB stays right. Lock a different hand on each side and go Back.
+Screenshots/Preflop.png, Library.png, Compare.png and Pio.png show the views.
+Tested 6 preflop and 1,032 flop decisions, both actors on sample turn and
+river decisions, all three paired preflop summaries, Practice, Range notes,
+Flop report and 13 decisions per Pio page offline. No live solve was run.
+Checked widths 1143, 1280, 1366, 1440, 1536, 1920, 2560, 2680, 3440, 3840.

@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'unsafe-inline'; connect-src 'self'; form-action 'none'">
+<title>Pyramids | Pio results</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090f18;color:#f1f6fc;font:15px/1.45 'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums}
+main,header{max-width:1480px;margin:auto;padding:14px 3%}header,.row,.bar,.item{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid #29384c}header strong{font-size:19px}header b,small{color:#b7f576}a{color:#a8d6ff;text-decoration:none}
+button,select{background:#19283b;color:inherit;font:inherit;border:1px solid #35465b;border-radius:7px;padding:7px 12px;cursor:pointer}button:hover,a:hover,button:focus-visible{outline:2px solid #b7f576}button:disabled{opacity:.4;cursor:default}
+h1,h2,p{margin:0}h1{font-size:26px;letter-spacing:-.6px}h2{font-size:17px}p,summary,.muted{color:#adc0d6}summary{cursor:pointer}small{font-size:12px;text-transform:uppercase;letter-spacing:1px;font-weight:bold}
+.warn{padding:10px 14px;margin:12px 0;background:#29241e;color:#ffd192;border-left:3px solid #edaf58}
+section,aside,details{background:#101b29;border:1px solid #27374a;border-radius:10px;padding:14px}section{margin:12px 0}
+.bar{justify-content:flex-start}.bar span{color:#99abc3}.bar button{padding:4px 10px}
+#moves{display:flex;gap:10px;margin-top:10px}#moves button{flex:1;text-align:left;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 13%,#0c1522);font-weight:600}
+#moves b{float:right;color:var(--c);font-size:19px}#moves div{font-size:12px;color:#b0bfd0;font-weight:400}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid{display:grid;grid-template-columns:repeat(13,1fr);gap:2px;margin:10px 0}
+.grid button{min-width:0;border:0;border-radius:3px;padding:0;height:clamp(24px,3.7vh,46px);font-size:clamp(11px,1vw,16px);font-weight:600;color:#fff;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 4px #000,0 0 5px #000}
+.grid button[aria-pressed=true]{outline:2px solid white;z-index:1}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tabs button{padding:5px 9px}.tabs button[aria-pressed=true]{color:#b7f576;border-color:#b7f576}
+.item{padding:7px 0;border-bottom:1px solid #27374a}.item span{border-left:4px solid var(--c);padding-left:9px}
+#detail{margin:12px 0}#end{color:#ffd192;margin-top:8px}details p{margin-top:7px}
+@media(max-width:940px){.panes{grid-template-columns:1fr}.grid button{font-size:13px}#moves{flex-wrap:wrap}#moves button{min-width:140px}select{max-width:100%}}
+@media(max-width:510px){.grid button{font-size:10px}.grid{gap:1px}aside{padding:7px}h1{font-size:21px}}
+input{background:#0a1420;border:1px solid #577087;border-radius:6px;padding:8px;color:white;font:17px monospace;width:128px}
+#solve{background:#b7f576;color:#11220d;font-weight:700}#runstate{color:#bcdbff}#live{border-left:3px solid #b7f576}#live p{margin:6px 0 0}
+#shelf{border-top:1px solid #344154;margin-top:12px;padding-top:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#shelf label{font-weight:600}#shelf select{max-width:100%}#save26{border-color:#90b964;color:#c5f4a0}
+#saved26{font-size:14px;color:#c4d6e6;overflow-wrap:anywhere}#saved26[data-error=yes]{color:#ffc190}
+</style>
+<header><strong data-brand42><b>△</b> Pyramids <small>V42</small></strong><span>Heads-up cash &nbsp; / &nbsp; 100 bb &nbsp; / &nbsp; $0.25–$0.50</span><a href="Open.html">Back to Preflop</a></header>
+<main>
+<section id="live"><div class="bar"><strong>Pio results · BTN 2.5 bb / BB call</strong>
+<select id="saved" aria-label="Pio results"></select><button id="view19">Open result</button>
+<button id="import19" style="background:#b7f576;color:#10210c;font-weight:700">Import Pio results</button>
+<input hidden type="file" multiple id="files19" accept=".gz"></div>
+<p id="feedback" role="status"></p><p>Restricted pilot · BB checks, BTN checks or bets half pot, BB calls or folds. No raises. Separate from the Flop Library.</p>
+<p>For new calculations use Start Pio.cmd. Import its .json.gz files from PioResults23. Keep the files as your backup.</p></section>
+<div class="row"><h1>Preflop</h1><select id="pick" aria-label="Pilot decision"></select></div>
+<div class="warn"><strong>Preflop pilot · Not for study.</strong> These saved starting ranges missed the accuracy target: 0.255 chips versus 0.15. Solve uses those ranges for the selected flop only.</div>
+<div class="bar"><button id="demo" style="color:#b7f576">Flop test · Q♣ 7♣ 6♦</button><button id="back">Back</button><button id="reset">New hand</button><span id="path"></span></div>
+<section><div class="row"><h2 id="title"></h2><p>Whole range · Choose an action to follow the line</p></div>
+<div id="moves"></div><div id="end" role="status"></div></section>
+<div id="panes" class="panes"></div>
+<section id="detail"></section>
+<details><summary>Run settings and calculation method</summary>
+<p>LibraryPC5 · Pio Edge 3.9.1 · 1,292 iterations · 60-minute limit · 100 chips per bb · 5% rake capped at 2.4 bb. One opening raise size with a limp option. Limited postflop bets. The preflop pilot missed its target. A separate Q♣ 7♣ 6♦ solve used its ranges. BB could only check, BTN could check or bet half pot, and BB could call or fold. No raises. This restricted test reached 0.0882% of pot in 100 iterations.</p>
+<p>Action frequencies weight each hand by its own reach and compatible opposing combinations. The opposing matrix shows reach, not a recommendation. Hover or choose any cell for details. Dimmed hands have zero weight. Values are rounded for display.</p>
+<p id="boards"></p></details>
+</main>
+<script src="hu21-data.js"></script><script src="pilot25.js"></script><script src="import19.js"></script><script src="bricks42.js"></script></html>

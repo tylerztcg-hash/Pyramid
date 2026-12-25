@@ -1,0 +1,43 @@
+# Six-max preflop evidence | V28
+
+All 30 drafts use **chart estimates, not raw solver ranges**. They cover 15 single-raised and 15 3-bet pots from Pyramids 6-max cash, 100bb. Review both ranges before use. A missing weight is not a fold.
+
+## How to read the inputs
+
+- **History:** In an `sr_` key the opener is first. In a `3b_` key the 3-bettor is first. The other four players fold. A raise is the total amount raised to, not an increment. IP and OOP refer to postflop order.
+- **Pot and stack:** Values are in chips at 100 chips per big blind. The initial table shows 246 chips, including blinds of 50 and 100. The 96 additional chips and all folded blinds are already in the recorded pot. Do not add them again. Each matched contribution is deducted from 9,984 available chips. The 30 flop table captures independently show pot and remaining stack.
+- **Weights:** The 169 class estimates expand to 1,326 combinations in Pio hand order, before board removal. The opener's 3-bet-pot weight is its opening frequency times its conditional call frequency. The other seat uses its own call or 3-bet frequency. No opponent weight is multiplied in. Ordinary chart mixes use five-percentage-point steps. Narrow bands can disappear at this resolution.
+
+## Native chart corrections
+
+The original 1920 × 1080 captures retain narrow orange raise bands missed in the resized charts. Each numerator below is the number of contiguous orange columns at the right edge of a 43-column cell, identical across all 40 rows. Divide by 43 for the chart estimate. These fractions measure the image, not exact strategy frequencies.
+
+| Draft | Seat | 1/43 | 2/43 | 3/43 | Native capture in source archive |
+|---|---|---|---|---|---|
+| 3b_BBvLJ | BB | 88, 42s | JTo | | bb_vs_LJ.png |
+| 3b_BBvHJ | BB | KTs, A9o, 98s, 88 | T7s, 66 | 99 | bb_vs_HJ.png |
+| 3b_BBvCO | BB | | Q8s | | bb_vs_CO.png |
+| 3b_BBvBTN | BB | A9o, K5o | 86s | | bb_vs_BTN.png |
+| 3b_BBvSB | BB | T8s | 97o | | bb_vs_SB.png |
+| 3b_SBvBTN | SB | | K5s, 87s, 65s | | sb_vs_BTN.png |
+| sr_SBvBB | SB | J7s | A7s, 87s | | rfi_SB.png |
+| 3b_BBvSB | SB | | A7s, 87s | | rfi_SB.png + sb_vs_bb3.png |
+
+For the final row only, each visible call strip is yellow across all 43 columns on both visible rows. Its chart estimate is 2/43 × 43/43. The corrections cover **24 seat/class entries and 144 combination weights**. All previously numeric weights are unchanged.
+
+## Explicit user input still required
+
+Enter a reviewed cumulative weight from 0 to 1 for every missing seat/class before using that draft. There are **nine unresolved entries across six drafts**, or 60 combination weights. Do not copy a weight from another matchup.
+
+| Draft | Missing class by seat |
+|---|---|
+| 3b_BTNvCO | CO: 22 |
+| 3b_SBvCO | CO: 22 |
+| 3b_BBvCO | CO: 22 |
+| 3b_SBvBTN | BTN: T7o |
+| 3b_BBvBTN | BTN: T7o; BB: Q7s |
+| 3b_BBvSB | SB: J7s, T5s, 22 |
+
+The SB 22 response has a visible call band but a clipped corner. Positive reach on 54 unblocked flop charts does not give a sufficiently precise preflop call weight. BB Q7s has conflicting reach evidence. The remaining bars show no measurable call or are clipped. Neither a blue-only strip nor a zero displayed on a later chart proves zero weight. No later-street substitutes were used.
+
+The local evidence archive contains the chart library captures under `shots/`, the preflop atlas in `PyramidV26/atlas.js` (matching V27 preflop data), and the read-only checks in `sixModels28.cjs` and `sixCorrected28.cjs`. Only hand order was reused from the Pio reference, not heads-up ranges or settings. These drafts are not solved boards or authorization to run a solver.
